@@ -9,50 +9,20 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <p class="eyebrow">WISH PROBABILITY ANALYSER</p>
-        <h1>
-            <span class="text">【原神】</span><span class="text">祈願確率分析ツール</span>
-        </h1>
-        <p class="header-copy">
-            <span class="text">現在の祈願状態からピックアップ★5の</span><span class="text">獲得確率を</span><span class="text">分析します。</span>
-        </p>
-    </header>
-
-    <main>
-        <noscript>
-            <p class="notice error">このツールを利用するにはJavaScriptを有効にしてください。</p>
-        </noscript>
-
-<!--
-        <section class="intro" aria-labelledby="intro-title">
-            <div>
-                <p class="section-label">ABOUT</p>
-                <h2 id="intro-title">祈願計画を、確率分布から考える</h2>
-            </div>
-            <p>「この回数で何人（何本）引けるか」と「目標の獲得が何回目に起こるか」を、入力した祈願履歴から計算します。単発と10連の抽選確率は同じです。</p>
-        </section>
--->
-
-        <section class="analysis-mode-section" aria-labelledby="analysis-mode-title">
-            <div class="mode-copy">
-                <p class="section-label">STEP 1</p>
-                <h2 id="analysis-mode-title">祈願の種類数を選択</h2>
-            </div>
-            <p>1種類と2種類から選択できます。</p>
-            <div class="form-grid mode-grid">
-                <div class="field field-wide mode-field">
-                    <label for="analysis-mode">祈願の種類</label>
-                    <select id="analysis-mode">
-                        <option value="single" selected>1種類</option>
-                        <option value="mixed">2種類</option>
-                    </select>
-                    <p class="field-help">キャラクターのみ引く場合は1種類を、キャラクターと武器の両方を引く場合は2種類を選択してください。</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="single-analysis" aria-labelledby="conditions-title">
+    <header><nav>
+<button id="guide"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 5 18 2 18V4Q8 4 12 7Q16 4 22 4V18Q16 18 12 21V7"/></svg>使い方</button>
+<a href="#references"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2H15L20 7V22H5Z M14 2V8H20 M9 12H16M9 16H14"/></svg>参考資料</a></nav>
+<div class="hero"><div><small>GENSHIN IMPACT</small><h1>祈願確率分析ツール</h1>
+<p>原神の祈願で、狙った★5を獲得できる確率を計算します。</p></div></div></header>
+<dialog aria-labelledby="guide-title"><h2 id="guide-title">使い方</h2>
+<h3>1. 祈願条件を設定</h3><p>祈願履歴を確認し、直近の★5の後に引いた回数と、次の★5の確定状況を入力します。</p>
+<h3>2. 分析方法を選択</h3><p>「獲得数分析」では、手持ちの回数で何回獲得できるかを調べます。「上側確率」は各回数以上を獲得する確率です。</p><p>「必要祈願回数」では、目標の獲得数に届くまでの回数を調べます。「累積分布」はその回数までに目標を達成できる確率です。</p>
+<h3>3. 結果を確認</h3><p>条件を変えたら「計算する」を押してください。グラフ上の点や棒に触れると詳しい値を確認できます。</p><form method="dialog"><button>閉じる</button></form></dialog>
+<main><noscript>計算にはJavaScriptを有効にしてください。</noscript>
+<div class="workspace"><aside><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H7M11 6H21M3 17H13M17 17H21M11 6a2 2 0 1 1-4 0a2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0a2 2 0 1 1 4 0"/></svg>祈願条件<button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4V10H9 M3 10A9 9 0 1 1 5 18"/></svg>リセット</button></h2>
+<div class="modes" role="group" aria-label="祈願の種類数"><button data-mode="single" aria-pressed="true">1種類</button><button data-mode="mixed" aria-pressed="false">2種類</button></div>
+<select hidden id="analysis-mode"><option value="single">1種類</option><option value="mixed">2種類</option></select>
+<section class="single-analysis" aria-labelledby="conditions-title">
             <div class="section-heading">
                 <div>
                     <p class="section-label">STEP 2</p>
@@ -71,7 +41,7 @@
                 </div>
 
                 <div class="field">
-                    <label for="pity-count">最後に★5が排出されてからの祈願回数 <span class="symbol">h</span></label>
+                    <label for="pity-count">前回の★5からの祈願回数 <span class="symbol">h</span></label>
                     <input id="pity-count" type="number" min="0" max="89" step="1" value="0" inputmode="numeric">
                     <p class="field-help" id="pity-help">0〜89の整数</p>
                 </div>
@@ -113,133 +83,7 @@
                     </select>
                 </div>
             </div>
-        </section>
-
-        <section class="single-analysis" aria-labelledby="count-title">
-            <div class="section-heading">
-                <div>
-                    <p class="section-label">ANALYSIS 1</p>
-                    <h2 id="count-title">獲得数分析</h2>
-                </div>
-            </div>
-            <p>指定回数の祈願で、ピックアップ★5を一定回数獲得する確率を計算します。</p>
-            <div class="analysis-controls">
-                <div class="field compact-field">
-                    <label for="pull-count" id="pull-count-label">祈願回数 <span class="symbol">n</span></label>
-                    <div class="input-suffix">
-                        <input id="pull-count" type="number" min="0" max="1260" step="1" value="90" inputmode="numeric">
-                        <span>回</span>
-                    </div>
-                    <p class="limit-note">入力範囲：0〜1,260回</p>
-                </div>
-                <button type="button" class="secondary-button" id="resource-toggle" aria-expanded="false" aria-controls="resource-details">詳細設定</button>
-                <button type="button" id="distribution-button">計算</button>
-            </div>
-            <div class="resource-details" id="resource-details" hidden>
-                <div class="resource-details-heading">
-                    <div>
-                        <h3>所持アイテムから祈願回数を計算</h3>
-                    </div>
-                    <!-- <span class="unit-badge">自動入力</span> -->
-                </div>
-                <div class="resource-grid">
-                    <div class="field"><label for="resource-fate">紡がれた運命</label><input id="resource-fate" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
-                    <div class="field"><label for="resource-primogem">原石</label><input id="resource-primogem" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
-                    <div class="field"><label for="resource-crystal">創世結晶</label><input id="resource-crystal" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
-                    <div class="field"><label for="resource-starlight">スターライト</label><input id="resource-starlight" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
-                    <div class="field field-wide"><label for="resource-expected-starlight">10回の祈願で手に入れる想定スターライト数</label><input id="resource-expected-starlight" type="number" min="0" max="10" step="any" value="5" inputmode="decimal"></div>
-                </div>
-                <p class="formula-note">スターライトによる紡がれた運命の還元を考慮します。</p>
-            </div>
-            
-            <div class="chart-view-toolbar">
-                <span>表示方法</span>
-                <div class="segment-control" role="group" aria-label="獲得数分析の表示方法" data-view-group="single-distribution">
-                    <button type="button" class="segment-button is-active" data-view="distribution" aria-pressed="true">確率分布</button>
-                    <button type="button" class="segment-button" data-view="upper" aria-pressed="false">上側確率</button>
-                </div>
-            </div>
-            <div class="chart-view-toolbar mobile-zoom-toolbar" data-mobile-zoom-toolbar>
-                <span>表示サイズ</span>
-                <div class="segment-control" role="group" aria-label="獲得数分析の表示サイズ" data-zoom-group="single-distribution">
-                    <button type="button" class="zoom-segment-button is-active" data-zoom="expanded" aria-pressed="true">拡大表示</button>
-                    <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
-                </div>
-            </div>
-            <p class="notice" id="distribution-message" role="status" aria-live="polite">祈願回数を入力して「計算」を押してください。</p>
-            <div class="chart-card" id="distribution-chart-card" hidden>
-                <div class="chart-title-row">
-                    <div>
-                        <p class="chart-kicker">DISTRIBUTION</p>
-                        <h3 id="distribution-chart-title">獲得数分布</h3>
-                    </div>
-                    <!--<span class="unit-badge">百分率</span>-->
-                </div>
-                <div class="mobile-chart-stage" data-chart-stage="single-distribution">
-                    <div class="chart-wrap">
-                        <canvas id="distribution-chart" role="img" aria-label="対象の獲得数ごとの確率を示す棒グラフ"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="single-analysis" aria-labelledby="timing-title">
-            <div class="section-heading">
-                <div>
-                    <p class="section-label">ANALYSIS 2</p>
-                    <h2 id="timing-title">獲得確率分析</h2>
-                </div>
-            </div>
-            <p>ピックアップ★5を指定回数獲得するために必要な最小祈願回数の確率分布を計算します。</p>
-            <div class="analysis-controls">
-                <div class="field compact-field">
-                    <label for="target-count">目標獲得数 <span class="symbol">m</span></label>
-                    <div class="input-suffix">
-                        <input id="target-count" type="number" min="1" max="7" step="1" value="1" inputmode="numeric">
-                    </div>
-                    <p class="limit-note" id="target-count-help">入力範囲：1〜7回</p>
-                </div>
-                <button type="button" id="timing-button">計算</button>
-            </div>
-            <div class="chart-view-toolbar">
-                <span>表示方法</span>
-                <div class="segment-control" role="group" aria-label="獲得確率分析の表示方法" data-view-group="single-timing">
-                    <button type="button" class="segment-button" data-view="distribution" aria-pressed="false">確率分布</button>
-                    <button type="button" class="segment-button is-active" data-view="cumulative" aria-pressed="true">累積分布</button>
-                </div>
-            </div>
-            <div class="chart-view-toolbar secondary-toolbar">
-                <span>横軸</span>
-                <div class="segment-control" role="group" aria-label="獲得確率分析の横軸" data-axis-group="single-timing">
-                    <button type="button" class="axis-segment-button is-active" data-axis="pulls" aria-pressed="true">祈願回数</button>
-                    <button type="button" class="axis-segment-button" data-axis="primogems" aria-pressed="false">原石換算量</button>
-                </div>
-            </div>
-            <div class="chart-view-toolbar mobile-zoom-toolbar" data-mobile-zoom-toolbar>
-                <span>表示サイズ</span>
-                <div class="segment-control" role="group" aria-label="獲得確率分析の表示サイズ" data-zoom-group="single-timing">
-                    <button type="button" class="zoom-segment-button is-active" data-zoom="expanded" aria-pressed="true">拡大表示</button>
-                    <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
-                </div>
-            </div>
-            <p class="notice" id="timing-message" role="status" aria-live="polite">目標獲得数を入力して「計算」を押してください。</p>
-            <div class="chart-card" id="timing-chart-card" hidden>
-                <div class="chart-title-row">
-                    <div>
-                        <p class="chart-kicker">DISTRIBUTION</p>
-                        <h3 id="timing-chart-title">ピックアップ★5の獲得確率</h3>
-                    </div>
-                    <!--<span class="unit-badge">百分率</span>-->
-                </div>
-                <div class="mobile-chart-stage" data-chart-stage="single-timing">
-                    <div class="chart-wrap chart-wrap-wide">
-                        <canvas id="timing-chart" role="img" aria-label="ピックアップ★5を指定回数獲得するために必要な最小祈願回数の確率を示す折れ線グラフ"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="composite-analysis" aria-labelledby="mixed-conditions-title" hidden>
+        </section><section class="composite-analysis" aria-labelledby="mixed-conditions-title" hidden>
             <div class="section-heading">
                 <div>
                     <p class="section-label">STEP 2</p>
@@ -247,10 +91,7 @@
                 </div>
             </div>
             <p>現在の祈願状態を入力してください。</p>
-            <p>
-                1種類目の祈願で目標獲得数を獲得するまで祈願を続け、その後2種類目の祈願を開始する状況を考えます。<br>
-                1種類目の祈願は全て単発で行い、目標達成直後に2種類目の祈願に切り替える想定です。
-            </p>
+            <p>1種類目を単発で引き、目標達成後すぐに2種類目へ切り替えます。</p>
             <div class="form-grid mixed-plan-grid">
                 <article class="wish-condition-card">
                     <div class="wish-card-heading">
@@ -266,7 +107,7 @@
                         </div>
                     </div>
                     <div class="field">
-                        <label for="mixed-first-h">最後に★5が排出されてからの祈願回数 <span class="symbol">h₁</span></label>
+                        <label for="mixed-first-h">前回の★5からの祈願回数 <span class="symbol">h₁</span></label>
                         <input id="mixed-first-h" type="number" min="0" max="89" step="1" value="0" inputmode="numeric">
                         <p class="field-help" id="mixed-first-h-help">0〜89の整数</p>
                     </div>
@@ -323,7 +164,7 @@
                         </div>
                     </div>
                     <div class="field">
-                        <label for="mixed-second-h">最後に★5が排出されてからの祈願回数 <span class="symbol">h₂</span></label>
+                        <label for="mixed-second-h">前回の★5からの祈願回数 <span class="symbol">h₂</span></label>
                         <input id="mixed-second-h" type="number" min="0" max="76" step="1" value="0" inputmode="numeric">
                         <p class="field-help" id="mixed-second-h-help">0〜76の整数</p>
                     </div>
@@ -348,7 +189,7 @@
                                 </div>
                             </details>
                         </div>
-                        <select id="mixed-second-special">
+                        <p class="field-help" id="mixed-second-special-help" hidden></p><select id="mixed-second-special">
                             <option value="0" selected>0</option>
                             <option value="1">1</option>
                         </select>
@@ -363,9 +204,131 @@
                     </div>
                 </article>
             </div>
-        </section>
-
-        <section class="composite-analysis" aria-labelledby="mixed-count-title" hidden>
+        </section></aside>
+<div class="results"><div class="tabs" role="group" aria-label="分析方法">
+<button data-kind="count" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V12H7V20ZM11 20V4H14V20ZM18 20V8H21V20Z"/></svg>獲得数分析</button>
+<button data-kind="timing" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3V21H22M6 16L11 10L15 13L21 5"/></svg>必要祈願回数</button></div>
+<section class="single-analysis" aria-labelledby="count-title">
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">ANALYSIS 1</p>
+                    <h2 id="count-title">獲得数分析</h2>
+                </div>
+            </div>
+            <p>指定した祈願回数で、ピックアップ★5を何回獲得できるかを調べます。</p>
+            <div class="analysis-controls">
+                <div class="field compact-field">
+                    <label for="pull-count" id="pull-count-label">祈願回数 <span class="symbol">n</span></label>
+                    <div class="input-suffix">
+                        <input id="pull-count" type="number" min="0" max="1260" step="1" value="90" inputmode="numeric">
+                        <span>回</span>
+                    </div>
+                    <p class="limit-note">入力範囲：0〜1,260回</p>
+                </div>
+                <button type="button" class="secondary-button" id="resource-toggle" aria-expanded="false" aria-controls="resource-details">所持アイテムから計算</button>
+                <button type="button" id="distribution-button">計算する</button>
+            </div>
+            <div class="resource-details" id="resource-details" hidden>
+                <div class="resource-details-heading">
+                    <div>
+                        <h3>所持アイテムから祈願回数を計算</h3>
+                    </div>
+                    
+                </div>
+                <div class="resource-grid">
+                    <div class="field"><label for="resource-fate">紡がれた運命</label><input id="resource-fate" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+                    <div class="field"><label for="resource-primogem">原石</label><input id="resource-primogem" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+                    <div class="field"><label for="resource-crystal">創世結晶</label><input id="resource-crystal" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+                    <div class="field"><label for="resource-starlight">スターライト</label><input id="resource-starlight" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+                    <div class="field field-wide"><label for="resource-expected-starlight">10回の祈願で手に入れる想定スターライト数</label><input id="resource-expected-starlight" type="number" min="0" max="10" step="any" value="5" inputmode="decimal"></div>
+                </div>
+                <p class="formula-note">スターライトによる紡がれた運命の還元を考慮します。</p>
+            </div>
+            
+            <div class="chart-view-toolbar">
+                <span>表示方法</span>
+                <div class="segment-control" role="group" aria-label="獲得数分析の表示方法" data-view-group="single-distribution">
+                    <button type="button" class="segment-button is-active" data-view="distribution" aria-pressed="true">確率分布</button>
+                    <button type="button" class="segment-button" data-view="upper" aria-pressed="false">上側確率</button>
+                </div>
+            </div>
+            <div class="chart-view-toolbar mobile-zoom-toolbar" data-mobile-zoom-toolbar>
+                <span>表示サイズ</span>
+                <div class="segment-control" role="group" aria-label="獲得数分析の表示サイズ" data-zoom-group="single-distribution">
+                    <button type="button" class="zoom-segment-button is-active" data-zoom="expanded" aria-pressed="true">拡大表示</button>
+                    <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
+                </div>
+            </div>
+            <p class="notice" id="distribution-message" role="status" aria-live="polite">祈願回数を入力して「計算する」を押してください。</p>
+            <div class="chart-card" id="distribution-chart-card" hidden>
+                <div class="chart-title-row">
+                    <div>
+                        <p class="chart-kicker">DISTRIBUTION</p>
+                        <h3 id="distribution-chart-title">獲得数分布</h3>
+                    </div>
+                    
+                </div>
+                <div class="mobile-chart-stage" data-chart-stage="single-distribution">
+                    <div class="chart-wrap">
+                        <canvas id="distribution-chart" role="img" aria-label="対象の獲得数ごとの確率を示す棒グラフ"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section><section class="single-analysis" aria-labelledby="timing-title">
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">ANALYSIS 2</p>
+                    <h2 id="timing-title">獲得確率分析</h2>
+                </div>
+            </div>
+            <p>目標の獲得数に達するまでに、何回の祈願が必要かを調べます。</p>
+            <div class="analysis-controls">
+                <div class="field compact-field">
+                    <label for="target-count">目標獲得数 <span class="symbol">m</span></label>
+                    <div class="input-suffix">
+                        <input id="target-count" type="number" min="1" max="7" step="1" value="1" inputmode="numeric">
+                    </div>
+                    <p class="limit-note" id="target-count-help">入力範囲：1〜7回</p>
+                </div>
+                <button type="button" id="timing-button">計算する</button>
+            </div>
+            <div class="chart-view-toolbar">
+                <span>表示方法</span>
+                <div class="segment-control" role="group" aria-label="獲得確率分析の表示方法" data-view-group="single-timing">
+                    <button type="button" class="segment-button" data-view="distribution" aria-pressed="false">確率分布</button>
+                    <button type="button" class="segment-button is-active" data-view="cumulative" aria-pressed="true">累積分布</button>
+                </div>
+            </div>
+            <div class="chart-view-toolbar secondary-toolbar">
+                <span>横軸</span>
+                <div class="segment-control" role="group" aria-label="獲得確率分析の横軸" data-axis-group="single-timing">
+                    <button type="button" class="axis-segment-button is-active" data-axis="pulls" aria-pressed="true">祈願回数</button>
+                    <button type="button" class="axis-segment-button" data-axis="primogems" aria-pressed="false">原石換算量</button>
+                </div>
+            </div>
+            <div class="chart-view-toolbar mobile-zoom-toolbar" data-mobile-zoom-toolbar>
+                <span>表示サイズ</span>
+                <div class="segment-control" role="group" aria-label="獲得確率分析の表示サイズ" data-zoom-group="single-timing">
+                    <button type="button" class="zoom-segment-button is-active" data-zoom="expanded" aria-pressed="true">拡大表示</button>
+                    <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
+                </div>
+            </div>
+            <p class="notice" id="timing-message" role="status" aria-live="polite">目標獲得数を入力して「計算する」を押してください。</p>
+            <div class="chart-card" id="timing-chart-card" hidden>
+                <div class="chart-title-row">
+                    <div>
+                        <p class="chart-kicker">DISTRIBUTION</p>
+                        <h3 id="timing-chart-title">ピックアップ★5の獲得確率</h3>
+                    </div>
+                    
+                </div>
+                <div class="mobile-chart-stage" data-chart-stage="single-timing">
+                    <div class="chart-wrap chart-wrap-wide">
+                        <canvas id="timing-chart" role="img" aria-label="ピックアップ★5を指定回数獲得するために必要な最小祈願回数の確率を示す折れ線グラフ"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section><section class="composite-analysis" aria-labelledby="mixed-count-title" hidden>
             <div class="section-heading">
                 <div>
                     <p class="section-label">ANALYSIS 1</p>
@@ -382,8 +345,8 @@
                     </div>
                     <p class="limit-note">入力範囲：0〜2,520回</p>
                 </div>
-                <button type="button" class="secondary-button" id="mixed-resource-toggle" aria-expanded="false" aria-controls="mixed-resource-details">詳細設定</button>
-                <button type="button" id="mixed-distribution-button">計算</button>
+                <button type="button" class="secondary-button" id="mixed-resource-toggle" aria-expanded="false" aria-controls="mixed-resource-details">所持アイテムから計算</button>
+                <button type="button" id="mixed-distribution-button">計算する</button>
             </div>
             <div class="resource-details" id="mixed-resource-details" hidden>
                 <div class="resource-details-heading">
@@ -400,7 +363,7 @@
                 </div>
                 <p class="formula-note">スターライトによる紡がれた運命の還元を考慮します。</p>
             </div>
-            <!-- <p class="limit-note">1種類目の目標達成後は2種類目を合計回数まで継続します。</p> -->
+            
             <div class="chart-view-toolbar">
                 <span>表示方法</span>
                 <div class="segment-control" role="group" aria-label="複合獲得数分析の表示方法" data-view-group="mixed-distribution">
@@ -415,14 +378,14 @@
                     <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
                 </div>
             </div>
-            <p class="notice" id="mixed-distribution-message" role="status" aria-live="polite">合計祈願回数を入力して「計算」を押してください。</p>
+            <p class="notice" id="mixed-distribution-message" role="status" aria-live="polite">合計祈願回数を入力して「計算する」を押してください。</p>
             <div class="chart-card" id="mixed-distribution-chart-card" hidden>
                 <div class="chart-title-row">
                     <div>
                         <p class="chart-kicker">DISTRIBUTION</p>
                         <h3 id="mixed-distribution-chart-title">獲得数分布</h3>
                     </div>
-                    <!-- <span class="unit-badge">百分率</span> -->
+                    
                 </div>
                 <div class="mobile-chart-stage" data-chart-stage="mixed-distribution">
                     <div class="chart-wrap">
@@ -430,9 +393,7 @@
                     </div>
                 </div>
             </div>
-        </section>
-
-        <section class="composite-analysis" aria-labelledby="mixed-timing-title" hidden>
+        </section><section class="composite-analysis" aria-labelledby="mixed-timing-title" hidden>
             <div class="section-heading">
                 <div>
                     <p class="section-label">ANALYSIS 2</p>
@@ -441,8 +402,8 @@
             </div>
             <p>2種類のピックアップ★5をそれぞれ指定回数獲得するために必要な最小祈願回数の確率分布を計算します。</p>
             <div class="analysis-controls action-only-controls">
-                <!-- <p>入力した順番と目標数で、最大保証回数まで自動計算します。</p> -->
-                <button type="button" id="mixed-timing-button">計算</button>
+                
+                <button type="button" id="mixed-timing-button">計算する</button>
             </div>
             <div class="chart-view-toolbar">
                 <span>表示方法</span>
@@ -465,14 +426,14 @@
                     <button type="button" class="zoom-segment-button" data-zoom="fit" aria-pressed="false">縮小表示</button>
                 </div>
             </div>
-            <p class="notice" id="mixed-timing-message" role="status" aria-live="polite">目標獲得数を入力して「計算」を押してください。</p>
+            <p class="notice" id="mixed-timing-message" role="status" aria-live="polite">目標獲得数を入力して「計算する」を押してください。</p>
             <div class="chart-card" id="mixed-timing-chart-card" hidden>
                 <div class="chart-title-row">
                     <div>
                         <p class="chart-kicker">DISTRIBUTION</p>
                         <h3 id="mixed-timing-chart-title">ピックアップ★5の獲得確率</h3>
                     </div>
-                    <!-- <span class="unit-badge">百分率</span> -->
+                    
                 </div>
                 <div class="mobile-chart-stage" data-chart-stage="mixed-timing">
                     <div class="chart-wrap chart-wrap-wide">
@@ -480,9 +441,8 @@
                     </div>
                 </div>
             </div>
-        </section>
-
-        <section aria-labelledby="references-title">
+        </section></div></div>
+<details id="references"><summary>計算モデル・参考資料</summary><section aria-labelledby="references-title">
             <div class="section-heading">
                 <div>
                     <p class="section-label">NOTES</p>
@@ -507,7 +467,7 @@
                         <div><dt>C = 2</dt><dd>1/11 ≒ 9.0909%</dd></div>
                         <div><dt>C = 3</dt><dd>100%</dd></div>
                     </dl>
-                    <!--<p class="small-text">Ver.5.0開始時の初期値はC = 1として扱います。より信頼できる情報が得られた場合、モデルを更新する予定です。</p>-->
+                    
                 </article>
             </div>
 
@@ -530,10 +490,8 @@
                     </tr>
                 </tbody>
             </table>
-        </section>
-    </main>
-
-    <footer>
+        </section></details></main>
+<footer>
         <p>制作者：さしす&nbsp;
             <a href="https://www.hoyolab.com/accountCenter/postList?id=103140761" target="_blank" rel="noopener noreferrer">
                 https://www.hoyolab.com/accountCenter/postList
@@ -548,3 +506,4 @@
     <script src="script.js"></script>
 </body>
 </html>
+
