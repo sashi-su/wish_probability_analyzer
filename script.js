@@ -669,7 +669,7 @@ function setupResourceDetails({ toggle, panel, pullInput, pullLabel, inputs, cle
         const willOpen = panel.hidden;
         panel.hidden = !willOpen;
         toggle.setAttribute("aria-expanded", String(willOpen));
-        toggle.textContent = willOpen ? "詳細設定を閉じる" : "詳細設定";
+        toggle.textContent = willOpen ? "手入力に戻す" : "所持アイテムから計算";
         pullInput.readOnly = willOpen;
         pullLabel.innerHTML = `${willOpen ? "合計祈願回数" : pullLabel.dataset.manualLabel} <span class="symbol">n</span>`;
         if (willOpen) {
@@ -740,7 +740,7 @@ function commonChartOptions(yTitle) {
     return {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 450 },
+        animation: false, layout: { padding: { top: 17 } },
         interaction: { mode: "nearest", intersect: false },
         plugins: {
             legend: { display: false },
@@ -888,7 +888,7 @@ function renderDistributionChart(result, pulls, config) {
     elements.distributionChartCard.hidden = false;
     distributionChart = new Chart(document.getElementById("distribution-chart"), {
         type: "bar",
-        data: { labels, datasets: [{ data: values, backgroundColor: "rgba(197, 154, 82, 0.74)", borderColor: "#916b2e", borderWidth: 1, borderRadius: 4, maxBarThickness: 62 }] },
+        data: { labels, datasets: [{ data: values, backgroundColor: values.map(v => v === Math.max(...values) ? "#119487" : "#85d4c4"), borderWidth: 0, borderRadius: 6, maxBarThickness: 62 }] },
         options
     });
 
@@ -932,7 +932,7 @@ function renderTimingChart(arrival, targetCount, config) {
     elements.timingChartCard.hidden = false;
     timingChart = new Chart(document.getElementById("timing-chart"), {
         type: "line",
-        data: { datasets: [{ data: dataPoints, borderColor: "#916b2e", backgroundColor: "rgba(197, 154, 82, 0.14)", borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, fill: true, tension: 0.08 }] },
+        data: { datasets: [{ data: dataPoints, borderColor: "#09887f", backgroundColor: "rgba(24, 176, 158, 0.13)", borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, fill: true, tension: 0.08 }] },
         options
     });
 
@@ -996,7 +996,7 @@ function renderMixedDistributionChart(result, pulls, firstTarget, secondTarget, 
     elements.mixedDistributionChartCard.hidden = false;
     mixedDistributionChart = new Chart(document.getElementById("mixed-distribution-chart"), {
         type: "bar",
-        data: { labels, datasets: [{ data: values, backgroundColor: "rgba(197, 154, 82, 0.74)", borderColor: "#916b2e", borderWidth: 1, borderRadius: 4, maxBarThickness: 62 }] },
+        data: { labels, datasets: [{ data: values, backgroundColor: values.map(v => v === Math.max(...values) ? "#119487" : "#85d4c4"), borderWidth: 0, borderRadius: 6, maxBarThickness: 62 }] },
         options
     });
 
@@ -1039,7 +1039,7 @@ function renderMixedTimingChart(completion, firstTarget, secondTarget, firstConf
     elements.mixedTimingChartCard.hidden = false;
     mixedTimingChart = new Chart(document.getElementById("mixed-timing-chart"), {
         type: "line",
-        data: { datasets: [{ data: dataPoints, borderColor: "#916b2e", backgroundColor: "rgba(197, 154, 82, 0.14)", borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, fill: true, tension: 0.08 }] },
+        data: { datasets: [{ data: dataPoints, borderColor: "#09887f", backgroundColor: "rgba(24, 176, 158, 0.13)", borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 8, fill: true, tension: 0.08 }] },
         options
     });
 
@@ -1170,19 +1170,25 @@ function updateMixedTypeFields() {
 function handleMixedTypeChange(changedPosition) {
     const types = mixedTypes();
     if (types.first === types.second) {
-        const changedType = types[changedPosition];
-        const previousChangedType = previousMixedTypes[changedPosition];
-        const replacementType = previousChangedType !== changedType
-            ? previousChangedType
-            : ["character", "weapon", "chronicled"].find(type => type !== changedType);
-
-        if (changedPosition === "first") {
-            elements.mixedSecondType.value = replacementType;
-        } else {
-            elements.mixedFirstType.value = replacementType;
+        elements.mixedFirstType.value = previousMixedTypes.second;
+        elements.mixedSecondType.value = previousMixedTypes.first;
+        // Move values before applying the new limits (e.g. 89 vs 76).
+        for (const [first, second] of [
+            [elements.mixedFirstH, elements.mixedSecondH],
+            [elements.mixedFirstG, elements.mixedSecondG],
+            [elements.mixedFirstTarget, elements.mixedSecondTarget]
+        ]) {
+            [first.value, second.value] = [second.value, first.value];
         }
+        const firstSpecial = elements.mixedFirstSpecial.value;
+        const secondSpecial = elements.mixedSecondSpecial.value;
+        updateMixedTypeFields();
+        // The special options depend on the type and are rebuilt above.
+        elements.mixedFirstSpecial.value = secondSpecial;
+        elements.mixedSecondSpecial.value = firstSpecial;
+    } else {
+        updateMixedWishFields(changedPosition, types[changedPosition]);
     }
-    updateMixedTypeFields();
     previousMixedTypes = mixedTypes();
     clearMixedDistributionResult();
     clearMixedTimingResult();
@@ -1238,7 +1244,7 @@ function clearDistributionResult() {
     if (distributionChart) distributionChart.destroy();
     distributionChart = null;
     elements.distributionChartCard.hidden = true;
-    elements.distributionMessage.textContent = "祈願回数を入力して「計算」を押してください。";
+    elements.distributionMessage.textContent = "祈願回数を入力して「計算する」を押してください。";
     elements.distributionMessage.classList.remove("error");
 }
 
@@ -1247,7 +1253,7 @@ function clearTimingResult() {
     if (timingChart) timingChart.destroy();
     timingChart = null;
     elements.timingChartCard.hidden = true;
-    elements.timingMessage.textContent = "目標獲得数を入力して「計算」を押してください。";
+    elements.timingMessage.textContent = "目標獲得数を入力して「計算する」を押してください。";
     elements.timingMessage.classList.remove("error");
 }
 
@@ -1256,7 +1262,7 @@ function clearMixedDistributionResult() {
     if (mixedDistributionChart) mixedDistributionChart.destroy();
     mixedDistributionChart = null;
     elements.mixedDistributionChartCard.hidden = true;
-    elements.mixedDistributionMessage.textContent = "合計祈願回数を入力して「計算」を押してください。";
+    elements.mixedDistributionMessage.textContent = "合計祈願回数を入力して「計算する」を押してください。";
     elements.mixedDistributionMessage.classList.remove("error");
 }
 
@@ -1265,7 +1271,7 @@ function clearMixedTimingResult() {
     if (mixedTimingChart) mixedTimingChart.destroy();
     mixedTimingChart = null;
     elements.mixedTimingChartCard.hidden = true;
-    elements.mixedTimingMessage.textContent = "目標獲得数を入力して「計算」を押してください。";
+    elements.mixedTimingMessage.textContent = "目標獲得数を入力して「計算する」を押してください。";
     elements.mixedTimingMessage.classList.remove("error");
 }
 
@@ -1533,6 +1539,137 @@ elements.mixedTimingButton.addEventListener("click", () => {
     }
 });
 
-updateConditionalFields();
-updateMixedTypeFields();
-updateAnalysisMode();
+// Keep both analyses available without losing the user's inputs.
+const guide = document.querySelector("dialog");
+document.querySelector("#guide").onclick = () => guide.showModal();
+document.querySelector("nav a").onclick = () => document.querySelector("#references").open = true;
+let kind = "count";
+function showAnalysis() {
+    const mode = elements.analysisMode.value;
+    for (const button of document.querySelectorAll("[data-mode], [data-kind]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.mode === mode || button.dataset.kind === kind));
+    }
+    updateAnalysisMode();
+    for (const section of document.querySelectorAll(".results section")) {
+        if (!section.getAttribute("aria-labelledby").endsWith(kind + "-title")) section.hidden = true;
+    }
+    const active = document.querySelector(".results section:not([hidden])");
+    if (active.querySelector(".chart-card").hidden) active.querySelector("button[id$='-button']").click();
+}
+for (const button of document.querySelectorAll("[data-mode], [data-kind]")) {
+    button.onclick = () => {
+        if (button.dataset.mode) elements.analysisMode.value = button.dataset.mode;
+        else kind = button.dataset.kind;
+        showAnalysis();
+    };
+}
+document.querySelector("#reset").onclick = () => {
+    const visible = document.querySelector("aside section:not([hidden])");
+    for (const field of visible.querySelectorAll("select,input")) {
+        if (field.tagName === "INPUT") field.value = field.defaultValue;
+        else field.selectedIndex = Math.max(0,Array.from(field.options).findIndex(o => o.defaultSelected));
+    }
+    if (elements.analysisMode.value === "single") {
+        updateConditionalFields();
+        clearDistributionResult();
+        clearTimingResult();
+    } else {
+        updateMixedTypeFields();
+        rememberMixedTypes();
+        clearMixedDistributionResult();
+        clearMixedTimingResult();
+    }
+    showAnalysis();
+};
+document.querySelector("main").addEventListener("keydown", event => {
+    if (event.key === "Enter" && event.target.matches("input")) {
+        event.target.blur();
+        document.querySelector(".results section:not([hidden]) button[id$='-button']").click();
+    }
+});
+if (typeof Chart !== "undefined") {
+    Chart.register({
+        id: "barPercentages",
+        afterDatasetsDraw(chart) {
+            if (chart.config.type !== "bar") return;
+            const bars = chart.getDatasetMeta(0).data;
+            if (chart.chartArea.width / bars.length < 53) return;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.fillStyle = "#235257";
+            ctx.font = "600 12px Arial";
+            ctx.textAlign = "center";
+            bars.forEach((bar,i) => {
+                const v = chart.data.datasets[0].data[i];
+                ctx.fillText(v > 0 && v < 0.01 ? "<0.01%" : +v.toFixed(2) + "%",bar.x,bar.y-7);
+            });
+            ctx.restore();
+        }
+    });
+}
+const storageKey = "wish_probability_analysis.inputs.v1";
+const inputFields = Array.from(document.querySelectorAll("main input, main select"));
+const resourceToggles = [elements.resourceToggle, elements.mixedResourceToggle];
+
+function saveInputs() {
+    const values = Object.fromEntries(inputFields.map(field => [field.id, field.value]));
+    const expanded = resourceToggles.filter(button => button.getAttribute("aria-expanded") === "true")
+        .map(button => button.id);
+    try {
+        localStorage.setItem(storageKey, JSON.stringify({ values, expanded, kind }));
+    } catch {
+        // Storage may be unavailable for local files or private browsing.
+    }
+}
+
+function restoreInputs() {
+    let saved;
+    try {
+        saved = JSON.parse(localStorage.getItem(storageKey));
+    } catch {
+        // Continue with the defaults if the saved data cannot be read.
+    }
+    const values = saved?.values;
+    function restoreSelect(field) {
+        const value = values?.[field.id];
+        if (Array.from(field.options).some(option => option.value === value)) field.value = value;
+    }
+
+    // Set the types first so the limits and special options match the saved values.
+    const types = [elements.analysisMode, elements.wishType, elements.mixedFirstType, elements.mixedSecondType];
+    types.forEach(restoreSelect);
+    if (elements.mixedFirstType.value === elements.mixedSecondType.value) {
+        elements.mixedSecondType.value = elements.mixedFirstType.value === "weapon" ? "character" : "weapon";
+    }
+    updateConditionalFields();
+    updateMixedTypeFields();
+    rememberMixedTypes();
+    for (const field of inputFields) {
+        if (types.includes(field)) continue;
+        if (field.tagName === "SELECT") {
+            restoreSelect(field);
+            continue;
+        }
+        const value = values?.[field.id];
+        if (typeof value !== "string" || !value.trim() || !Number.isFinite(Number(value))) continue;
+        field.value = value;
+        const max = field.max ? Number(field.max) : Number.MAX_SAFE_INTEGER;
+        if (field.step === "any") normalizeRealInput(field, Number(field.min), max);
+        else normalizeIntegerInput(field, Number(field.min), max);
+    }
+    if (saved?.kind === "timing") kind = "timing";
+    for (const toggle of resourceToggles) {
+        if (Array.isArray(saved?.expanded) && saved.expanded.includes(toggle.id)) toggle.click();
+    }
+}
+
+restoreInputs();
+showAnalysis();
+const workspace = document.querySelector(".workspace");
+workspace.addEventListener("input", event => {
+    if (event.target.matches("input")) saveInputs();
+});
+workspace.addEventListener("change", saveInputs);
+workspace.addEventListener("click", event => {
+    if (event.target.closest("button")) saveInputs();
+});
